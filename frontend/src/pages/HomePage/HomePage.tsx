@@ -6,11 +6,52 @@ import SearchBar from '../../components/SearchBar/SearchBar'
 import ResultCard from '../../components/ResultCard/ResultCard'
 import ExploreCard from '../../components/ExploreCard/ExploreCard'
 
-import { mockData } from '../../data/mockData'
+import {
+  fetchLiteraryItems,
+  getCachedLiteraryItems,
+} from '../../data/literaryItems'
+import type { LiteraryItem } from '../../types/literaryItem'
 
 import './HomePage.css'
 
 const RESULTS_PER_PAGE = 12
+const HOME_VIEW_STATE_KEY = 'shabda-brahma:home-view-state'
+
+interface HomeViewState {
+  searchQuery: string
+  currentPage: number
+}
+
+function readHomeViewState(): HomeViewState | null {
+  try {
+    const stored = sessionStorage.getItem(HOME_VIEW_STATE_KEY)
+    if (!stored) {
+      return null
+    }
+
+    const parsed: unknown = JSON.parse(stored)
+    if (!parsed || typeof parsed !== 'object') {
+      return null
+    }
+    const state = parsed as Record<string, unknown>
+    return typeof state.searchQuery === 'string' &&
+      typeof state.currentPage === 'number' &&
+      Number.isInteger(state.currentPage) &&
+      state.currentPage > 0
+      ? { searchQuery: state.searchQuery, currentPage: state.currentPage }
+      : null
+  } catch {
+    return null
+  }
+}
+
+function saveHomeViewState(state: HomeViewState) {
+  try {
+    sessionStorage.setItem(HOME_VIEW_STATE_KEY, JSON.stringify(state))
+  } catch {
+    // The page remains usable if browser storage is unavailable.
+  }
+}
 
 function normalizeSearchText(text: string) {
   return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
@@ -67,39 +108,78 @@ function getPageNumbers(currentPage: number, totalPages: number) {
 }
 
 function HomePage() {
-const location = useLocation()
+  const location = useLocation()
 
-const navigationState = location.state as {
-  searchQuery?: string
-  currentPage?: number
-} | null
+  const navigationState = location.state as {
+    searchQuery?: string
+    currentPage?: number
+  } | null
 
-const [searchQuery, setSearchQuery] = useState(
-  navigationState?.searchQuery ?? '',
-)
+  const [savedViewState] = useState(readHomeViewState)
+  const [searchQuery, setSearchQuery] = useState(
+    navigationState?.searchQuery ?? savedViewState?.searchQuery ?? '',
+  )
 
-const [currentPage, setCurrentPage] = useState(
-  navigationState?.currentPage ?? 1,
-)
+  const [currentPage, setCurrentPage] = useState(
+    navigationState?.currentPage ?? savedViewState?.currentPage ?? 1,
+  )
+  const [items, setItems] = useState<LiteraryItem[]>(
+    () => getCachedLiteraryItems() ?? [],
+  )
+  const [isLoading, setIsLoading] = useState(
+    () => getCachedLiteraryItems() === null,
+  )
+  const [loadError, setLoadError] = useState('')
 
-const navigate = useNavigate()
+  const navigate = useNavigate()
 
-useEffect(() => {
-  const sectionId = location.hash.slice(1)
+  useEffect(() => {
+    const sectionId = location.hash.slice(1)
 
-  if (sectionId) {
-    document.getElementById(sectionId)?.scrollIntoView()
-  }
-}, [location.hash])
+    if (sectionId) {
+      document.getElementById(sectionId)?.scrollIntoView()
+    }
+  }, [location.hash])
 
-  const filteredItems = mockData.filter((item) => {
+  useEffect(() => {
+    let isActive = true
+
+    fetchLiteraryItems()
+      .then((loadedItems) => {
+        if (isActive) {
+          setItems(loadedItems)
+        }
+      })
+      .catch((error: unknown) => {
+        if (isActive) {
+          setLoadError(
+            error instanceof Error
+              ? error.message
+              : 'Unable to load literary items.',
+          )
+        }
+      })
+      .finally(() => {
+        if (isActive) {
+          setIsLoading(false)
+        }
+      })
+
+    return () => {
+      isActive = false
+    }
+  }, [])
+
+  const filteredItems = items.filter((item) => {
     const searchableContent = normalizeSearchText(
       [
         item.text,
         item.author,
-        item.source,
+        item.originalSource,
         item.category,
         item.subcategory,
+        item.sanskritVerse,
+        item.wordMeanings,
         ...item.tags,
       ].join(' '),
     )
@@ -108,8 +188,8 @@ useEffect(() => {
   })
 
   const totalPages = Math.ceil(filteredItems.length / RESULTS_PER_PAGE)
-
-  const startIndex = (currentPage - 1) * RESULTS_PER_PAGE
+  const activePage = Math.max(1, Math.min(currentPage, totalPages || 1))
+  const startIndex = (activePage - 1) * RESULTS_PER_PAGE
 
   const paginatedItems = filteredItems.slice(
     startIndex,
@@ -117,12 +197,15 @@ useEffect(() => {
   )
 
   const handleSearch = (query: string) => {
-    setSearchQuery(query.trim())
+    const nextSearchQuery = query.trim()
+    setSearchQuery(nextSearchQuery)
     setCurrentPage(1)
+    saveHomeViewState({ searchQuery: nextSearchQuery, currentPage: 1 })
   }
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page)
+    saveHomeViewState({ searchQuery, currentPage: page })
 
     document.querySelector('.search-results')?.scrollIntoView({
       behavior: 'smooth',
@@ -146,14 +229,19 @@ useEffect(() => {
           verses, quotations and stories from timeless literary traditions.
         </p>
 
-<SearchBar
-  onSearch={handleSearch}
-  initialQuery={searchQuery}
-/>
+        <SearchBar
+          onSearch={handleSearch}
+          initialQuery={searchQuery}
+        />
 
         <p className="search-hint">
           Search by words, authors, books or topics
         </p>
+        {!searchQuery && loadError && (
+          <p className="no-results" role="alert">
+            {loadError}
+          </p>
+        )}
       </section>
 
       {searchQuery && (
@@ -161,11 +249,28 @@ useEffect(() => {
           <div className="section-heading">
             <h2>Search Results</h2>
             <p>
-              {filteredItems.length} items found for "{searchQuery}"
+              {isLoading
+                ? 'Loading literary items…'
+                : `${filteredItems.length} items found for "${searchQuery}"`}
             </p>
           </div>
 
-          {filteredItems.length > 0 ? (
+          {loadError && items.length > 0 && (
+            <p className="no-results" role="alert">
+              Unable to refresh the collection. Showing previously loaded items.
+            </p>
+          )}
+
+          {isLoading ? (
+            <div className="no-results" role="status">
+              <p>Loading literary items…</p>
+            </div>
+          ) : loadError && items.length === 0 ? (
+            <div className="no-results" role="alert">
+              <h3>Unable to load the collection</h3>
+              <p>{loadError}</p>
+            </div>
+          ) : filteredItems.length > 0 ? (
             <>
               <p className="results-count">
                 Showing {startIndex + 1}–
@@ -174,16 +279,16 @@ useEffect(() => {
               </p>
 
               <div className="results-grid">
-{paginatedItems.map((item) => (
-  <ResultCard
-    key={item.id}
-    item={item}
-    returnState={{
-      searchQuery,
-      currentPage,
-    }}
-  />
-))}
+                {paginatedItems.map((item) => (
+                  <ResultCard
+                    key={item.id}
+                    item={item}
+                    returnState={{
+                      searchQuery,
+                      currentPage: activePage,
+                    }}
+                  />
+                ))}
               </div>
 
               {totalPages > 1 && (
@@ -191,14 +296,14 @@ useEffect(() => {
                   <button
                     type="button"
                     className="pagination-arrow"
-                    onClick={() => handlePageChange(currentPage - 1)}
-                    disabled={currentPage === 1}
+                    onClick={() => handlePageChange(activePage - 1)}
+                    disabled={activePage === 1}
                   >
                     Previous
                   </button>
 
                   <div className="pagination-pages">
-                    {getPageNumbers(currentPage, totalPages).map(
+                    {getPageNumbers(activePage, totalPages).map(
                       (page, index) =>
                         page === '...' ? (
                           <span
@@ -212,11 +317,11 @@ useEffect(() => {
                             type="button"
                             key={page}
                             className={`pagination-number ${
-                              currentPage === page ? 'active' : ''
+                              activePage === page ? 'active' : ''
                             }`}
                             onClick={() => handlePageChange(page)}
                             aria-current={
-                              currentPage === page ? 'page' : undefined
+                              activePage === page ? 'page' : undefined
                             }
                           >
                             {page}
@@ -228,8 +333,8 @@ useEffect(() => {
                   <button
                     type="button"
                     className="pagination-arrow"
-                    onClick={() => handlePageChange(currentPage + 1)}
-                    disabled={currentPage === totalPages}
+                    onClick={() => handlePageChange(activePage + 1)}
+                    disabled={activePage === totalPages}
                   >
                     Next
                   </button>
@@ -238,8 +343,14 @@ useEffect(() => {
             </>
           ) : (
             <div className="no-results">
-              <h3>No results found</h3>
-              <p>Try searching with different words or topics.</p>
+              <h3>
+                {items.length === 0 ? 'No items available yet' : 'No results found'}
+              </h3>
+              <p>
+                {items.length === 0
+                  ? 'There are no literary items to display yet.'
+                  : 'Try searching with different words or topics.'}
+              </p>
             </div>
           )}
         </section>

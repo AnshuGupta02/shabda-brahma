@@ -43,62 +43,311 @@
 }
 
 .item-heading h1 {
-  margin-top: 12px;
+  margin: 12px 0 0;
   color: #493625;
   font-size: 30px;
   line-height: 1.4;
   font-weight: 400;
 }
 
+.item-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+
+.item-edit-link {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  margin-top: 12px;
+  border-radius: 4px;
+  color: #a17b48;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.item-edit-link:hover {
+  background: #f2eee6;
+  color: #795b39;
+}
+
+.item-edit-link:focus-visible {
+  outline: 2px solid #a17b48;
+  outline-offset: 2px;
+}
+
+.item-edit-link svg {
+  width: 17px;
+  height: 17px;
+}
+
 /* Literary Text */
 
 .item-text {
-  padding: 30px;
-  background-color: #f2eee6;
-  border-radius: 8px;
+  position: relative;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px 24px;
 }
 
 .item-text p {
   margin: 0;
   color: #493625;
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: 18px;
+  line-height: 1.2;
   white-space: pre-line;
+}
+
+.item-sanskrit-section {
+  position: relative;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 8px 24px 28px;
+  border-bottom: 1px solid #e1d7c8;
+}
+
+.item-sanskrit-section p {
+  margin: 0;
+  color: #493625;
+  font-family: 'Noto Serif Devanagari', 'Noto Serif', 'Sanskrit Text', Georgia, serif;
+  font-size: 20px;
+  line-height: 1.5;
+  text-align: center;
+  white-space: pre-line;
+}
+
+.item-word-meanings {
+  position: relative;
+  max-width: 720px;
+  margin: 24px auto 0;
+  padding: 0 24px 24px;
+  border-bottom: 1px solid #e1d7c8;
+}
+
+.item-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.item-word-meanings h2,
+.item-references h2 {
+  margin: 0 0 12px;
+  color: #493625;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.item-copy-control {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.item-copy-button {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #967c5c;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.item-copy-button:hover {
+  background: #f2eee6;
+  color: #493625;
+}
+
+.item-copy-button:focus-visible {
+  outline: 2px solid #a17b48;
+  outline-offset: 2px;
+}
+
+.item-copy-button.is-copied {
+  color: #55704d;
+}
+
+.item-copy-button svg {
+  width: 17px;
+  height: 17px;
+}
+
+.item-copy-error {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 5px);
+  right: 0;
+  width: max-content;
+  max-width: min(250px, 70vw);
+  padding: 6px 8px;
+  border: 1px solid #e8dfd1;
+  border-radius: 4px;
+  background: #fffcf7;
+  color: #8e443b;
+  font: 11px/1.4 Arial, sans-serif;
+}
+
+.item-sanskrit-section > .item-copy-control,
+.item-text > .item-copy-control {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+}
+
+.item-sanskrit-section > .item-copy-control {
+  top: 0;
+}
+
+.item-text > .item-copy-control {
+  top: 8px;
+}
+
+.item-word-meaning-list {
+  color: #756b60;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.item-word-meaning-entry:not(:last-child)::after {
+  content: '; ';
+}
+
+.item-references {
+  max-width: 720px;
+  margin: 34px auto 0;
+  padding: 22px 24px 0;
+  border-top: 1px solid #ded5c7;
+}
+
+.item-references h2 {
+  margin: 0 0 14px;
+  color: #493625;
+  font-size: 17px;
+  font-weight: 400;
+}
+
+.item-references p,
+.item-references li {
+  color: #756b60;
+  font-size: 14px;
+  line-height: 1.8;
+  white-space: pre-line;
+}
+
+.item-references ul {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item-references li {
+  margin: 0;
+  padding: 2px 8px;
+  border-radius: 4px;
+  transition: background-color 0.18s ease;
+}
+
+.item-references li:hover {
+  background-color: #f5f1e9;
+}
+
+.reference-entry {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.item-references a {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  color: #795b39;
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.item-references a svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  color: #a17b48;
+}
+
+.item-references a span {
+  overflow-wrap: anywhere;
+}
+
+.item-references a:hover {
+  color: #493625;
+  text-decoration: none;
+}
+
+.item-references .item-copy-button {
+  width: 26px;
+  height: 26px;
+}
+
+.reference-unlinked {
+  position: relative;
+  display: inline-block;
+  padding-left: 24px;
+  overflow-wrap: anywhere;
+}
+
+.reference-unlinked::before {
+  position: absolute;
+  top: 0;
+  left: 3px;
+  color: #a17b48;
+  content: '•';
 }
 
 /* Item Information */
 
 .item-information {
-  margin-top: 32px;
-  padding-top: 22px;
+  margin-top: 24px;
+  padding: 20px 24px 0;
   border-top: 1px solid #e8dfd1;
-}
-
-.item-information h2 {
-  margin-bottom: 20px;
-  color: #493625;
-  font-size: 21px;
-  font-weight: 400;
 }
 
 /* Author and Source Details */
 
 .item-detail {
   display: flex;
-  gap: 15px;
-  margin: 12px 0;
+  gap: 12px;
+  margin: 8px 0;
   font-family: Arial, sans-serif;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.7;
 }
 
 .item-detail strong {
-  min-width: 85px;
-  color: #493625;
+  min-width: 105px;
+  color: #756b60;
+  font-weight: 500;
 }
 
 .item-detail span {
-  color: #756b60;
+  color: #493625;
 }
 
 /* Tags */
@@ -172,21 +421,59 @@
     font-size: 25px;
   }
 
+  .item-title-row {
+    gap: 6px;
+  }
+
+  .item-sanskrit-section {
+    padding: 4px 8px 22px;
+  }
+
+  .item-sanskrit-section p {
+    font-size: 19px;
+    line-height: 1.55;
+  }
+
+  .item-word-meanings {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .item-sanskrit-section > .item-copy-control {
+    top: -4px;
+    right: 0;
+  }
+
+  .item-text > .item-copy-control {
+    top: 5px;
+    right: 0;
+  }
+
+  .item-word-meaning-list {
+    font-size: 13px;
+  }
+
   .item-text {
-    padding: 22px;
+    padding: 20px 8px;
   }
 
   .item-text p {
-    font-size: 15px;
-    line-height: 1.8;
-  }
-
-  .item-information h2 {
-    font-size: 19px;
+    font-size: 17px;
+    line-height: 1.65;
   }
 
   .item-detail {
-    font-size: 12px;
+    font-size: 13px;
     gap: 10px;
+  }
+
+  .item-information {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .item-references {
+    padding-right: 8px;
+    padding-left: 8px;
   }
 }

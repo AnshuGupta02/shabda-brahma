@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import type { LiteraryItem } from '../../data/mockData'
+import type { LiteraryItem } from '../../types/literaryItem'
 import './ResultCard.css'
 
 interface ResultCardProps {
@@ -34,15 +34,12 @@ function ResultCard({ item, returnState }: ResultCardProps) {
       )}
 
       <div className="result-details">
-        <p><strong>Author:</strong> {item.author}</p>
-        <p>
-          <strong>Source:</strong>{' '}
-          {item.sourceUrl ? (
-            <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer">
-              {item.source}
-            </a>
-          ) : item.source}
-        </p>
+        <p><strong>Author:</strong> {item.author || 'Unknown'}</p>
+        {item.originalSource?.trim() && (
+          <p>
+            <strong>Source:</strong> {item.originalSource}
+          </p>
+        )}
       </div>
 
       <Link

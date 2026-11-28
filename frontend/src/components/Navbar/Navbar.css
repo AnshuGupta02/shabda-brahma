@@ -28,6 +28,155 @@
   color: #936c3c;
 }
 
+.navbar-auth-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #493c2d;
+  cursor: pointer;
+  font: inherit;
+  font-size: 15px;
+  transition: color 0.2s ease;
+}
+
+.navbar-auth-button:hover {
+  color: #936c3c;
+}
+
+.navbar-auth-error {
+  position: absolute;
+  top: 72px;
+  right: 8%;
+  z-index: 1;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid #e8dfd1;
+  border-radius: 5px;
+  background: #fff;
+  color: #a3332d;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+}
+
+.signout-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(100%, 410px);
+  margin: auto;
+  padding: 34px;
+  border: 1px solid #e8dfd1;
+  border-radius: 12px;
+  background: #fffcf7;
+  box-shadow: 0 24px 70px rgba(35, 25, 16, 0.24);
+  text-align: center;
+  animation: signout-rise-in 180ms ease-out;
+}
+
+.signout-dialog::backdrop {
+  background: rgba(39, 30, 22, 0.48);
+  backdrop-filter: blur(3px);
+}
+
+.signout-icon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 18px;
+  place-items: center;
+  border-radius: 50%;
+  background: #f2eee6;
+  color: #936c3c;
+}
+
+.signout-icon svg {
+  width: 25px;
+  height: 25px;
+}
+
+.signout-dialog h2 {
+  margin: 0;
+  color: #493625;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 25px;
+  font-weight: 400;
+}
+
+.signout-dialog p {
+  margin: 12px 0 26px;
+  color: #756b60;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.signout-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.signout-actions button {
+  min-height: 42px;
+  padding: 0 17px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  cursor: pointer;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.signout-cancel {
+  border-color: #e2d8ca;
+  background: #fff;
+  color: #62513f;
+}
+
+.signout-cancel:hover {
+  background: #f2eee6;
+}
+
+.signout-confirm {
+  background: #493625;
+  color: #fff;
+}
+
+.signout-confirm:hover {
+  background: #795b39;
+}
+
+.signout-actions button:focus-visible {
+  outline: 3px solid rgba(161, 123, 72, 0.45);
+  outline-offset: 2px;
+}
+
+.signout-actions button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+@keyframes signout-rise-in {
+  from {
+    transform: translateY(8px) scale(0.98);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signout-dialog {
+    animation: none;
+  }
+}
+
 @media (max-width: 600px) {
   .navbar {
     padding: 15px 5%;
@@ -39,5 +188,24 @@
 
   .navbar-links {
     gap: 15px;
+  }
+
+  .navbar-links a,
+  .navbar-auth-button {
+    font-size: 13px;
+  }
+
+  .navbar-auth-error {
+    right: 5%;
+  }
+}
+
+@media (max-width: 420px) {
+  .signout-dialog {
+    padding: 28px 22px;
+  }
+
+  .signout-actions {
+    flex-direction: column-reverse;
   }
 }
