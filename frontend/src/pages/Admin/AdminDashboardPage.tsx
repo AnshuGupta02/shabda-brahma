@@ -233,7 +233,13 @@ function AdminDashboardPage() {
                   {filteredItems.map((item) => (
                     <tr key={item.id}>
                       <td className="admin-table-item">
-                        {item.subcategory || item.text.slice(0, 100) || 'Untitled item'}
+                        <Link
+                          to={`/item/${item.id}`}
+                          state={{ returnTo: '/admin' }}
+                          className="admin-table-item-link"
+                        >
+                          {item.subcategory || item.text.slice(0, 100) || 'Untitled item'}
+                        </Link>
                       </td>
                       <td>{item.category || '—'}</td>
                       <td>{item.author || '—'}</td>

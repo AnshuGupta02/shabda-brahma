@@ -20,10 +20,12 @@ function LiteraryItemPage() {
   const { isAdmin } = useAdminAccess()
 
   const returnState = location.state as {
+    returnTo?: string
     searchQuery?: string
     currentPage?: number
   } | null
 
+  const cameFromAdmin = returnState?.returnTo === '/admin'
   const cameFromSearch = Boolean(returnState?.searchQuery)
 
   const { id } = useParams()
@@ -234,7 +236,11 @@ function LiteraryItemPage() {
 
       <main className="item-content">
 
-        {cameFromSearch ? (
+        {cameFromAdmin ? (
+          <Link to="/admin" className="back-link">
+            ← Back to Content Management
+          </Link>
+        ) : cameFromSearch ? (
           <Link
             to="/"
             state={{
